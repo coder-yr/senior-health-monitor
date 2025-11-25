@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { useRef } from 'react';
+import { useRef, lazy, Suspense } from 'react';
 import './Hero.css';
 import BlurText from './BlurText';
 import GradientText from './GradientText';
@@ -7,7 +7,9 @@ import VariableProximity from './VariableProximity';
 import ModernButton from './ModernButton';
 import StarButton from './StarButton';
 import CountUp from './CountUp';
-import Spline from '@splinetool/react-spline';
+
+// Lazy load Spline component (large 3D library)
+const Spline = lazy(() => import('@splinetool/react-spline'));
 
 const Hero = () => {
     const navigate = useNavigate();
@@ -98,7 +100,9 @@ const Hero = () => {
                 </div>
 
                 <div className="hero-visual animate-float spline-container">
-                    <Spline scene="https://prod.spline.design/es1I7KivKsTpIeSs/scene.splinecode" />
+                    <Suspense fallback={<div className="spline-loading">Loading 3D Scene...</div>}>
+                        <Spline scene="https://prod.spline.design/es1I7KivKsTpIeSs/scene.splinecode" />
+                    </Suspense>
                 </div>
             </div>
         </section>

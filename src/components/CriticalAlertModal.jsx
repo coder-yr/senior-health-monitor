@@ -44,4 +44,4 @@ const CriticalAlertModal = ({ isOpen, onCancel, onComplete }) => {
     );
 };
 
-export default CriticalAlertModal;
+export default React.memo(CriticalAlertModal);

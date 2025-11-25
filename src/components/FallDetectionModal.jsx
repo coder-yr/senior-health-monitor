@@ -42,4 +42,4 @@ const FallDetectionModal = ({ isOpen, onCancel, onConfirm }) => {
     );
 };
 
-export default FallDetectionModal;
+export default React.memo(FallDetectionModal);

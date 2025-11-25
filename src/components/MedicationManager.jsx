@@ -252,4 +252,4 @@ const MedicationManager = () => {
     );
 };
 
-export default MedicationManager;
+export default React.memo(MedicationManager);
