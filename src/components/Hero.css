@@ -33,8 +33,12 @@
 .hero-subtitle {
     font-size: 1.2rem;
     color: var(--color-text-muted);
-    margin-bottom: var(--spacing-md);
     max-width: 600px;
+    display: inline-block;
+}
+
+.hero-subtitle-container {
+    margin-bottom: 40px;
 }
 
 .hero-buttons {
@@ -172,3 +176,26 @@
         height: 300px;
     }
 }
+.spline-container {
+    height: 600px;
+    width: 100%;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.spline-container canvas {
+    width: 100% !important;
+    height: 100% !important;
+    /* Soft mask to blend the edges into the background */
+    mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+}
+
+@media (max-width: 968px) {
+    .spline-container {
+        height: 400px;
+    }
+}
+

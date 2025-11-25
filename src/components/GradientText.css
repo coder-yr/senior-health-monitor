@@ -1,0 +1,55 @@
+.gradient-text-wrapper {
+    position: relative;
+    display: flex;
+    max-width: fit-content;
+    flex-direction: row;
+    align-items: center;
+    border-radius: 1.25rem;
+    font-weight: 500;
+    backdrop-filter: blur(8px);
+    transition: box-shadow 0.5s;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.gradient-text-border {
+    position: absolute;
+    inset: 0;
+    background-size: 300% 100%;
+    z-index: 0;
+    pointer-events: none;
+    animation: gradient-animation linear infinite;
+}
+
+.gradient-text-bg-mask {
+    position: absolute;
+    inset: 0;
+    background-color: black;
+    border-radius: 1.25rem;
+    z-index: -1;
+}
+
+.gradient-text-content {
+    display: inline-block;
+    position: relative;
+    z-index: 2;
+    color: transparent;
+    background-clip: text;
+    -webkit-background-clip: text;
+    background-size: 300% 100%;
+    animation: gradient-animation linear infinite;
+}
+
+@keyframes gradient-animation {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}

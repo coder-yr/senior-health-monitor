@@ -5,6 +5,11 @@ import { calculateStatus, calculateDetailedStatus } from '../utils/healthLogic';
 import { BluetoothManager } from '../utils/bluetoothManager';
 import CriticalAlertModal from '../components/CriticalAlertModal';
 import '../styles/Dashboard.css';
+import CountUp from '../components/CountUp';
+import FileUpload from '../components/FileUpload';
+import Toast from '../components/Toast';
+import MedicationManager from '../components/MedicationManager';
+import FallDetectionModal from '../components/FallDetectionModal';
 
 const UserDashboard = () => {
     const [vitals, setVitals] = useState([]);
@@ -12,6 +17,7 @@ const UserDashboard = () => {
     const [activeTab, setActiveTab] = useState('overview');
     const [historyData, setHistoryData] = useState([]);
     const [loadingHistory, setLoadingHistory] = useState(false);
+    const [toast, setToast] = useState(null);
 
     // Profile State
     const [profile, setProfile] = useState({
@@ -33,6 +39,9 @@ const UserDashboard = () => {
     // Critical Alert State
     const [showCriticalAlert, setShowCriticalAlert] = useState(false);
     const [alertCooldown, setAlertCooldown] = useState(false);
+
+    // Fall Detection State
+    const [showFallAlert, setShowFallAlert] = useState(false);
 
     // Calculate detailed status for display
     let userAge = 65;
@@ -191,10 +200,10 @@ const UserDashboard = () => {
                 .eq('id', user.id);
 
             if (error) throw error;
-            alert('Profile updated successfully!');
+            setToast({ message: 'Profile updated successfully!', type: 'success' });
         } catch (err) {
             console.error('Error updating profile:', err);
-            alert('Error updating profile');
+            setToast({ message: 'Error updating profile', type: 'error' });
         } finally {
             setSavingProfile(false);
         }
@@ -255,11 +264,11 @@ const UserDashboard = () => {
             setUploadFile(null);
             setDescription('');
             fetchReports();
-            alert('Report uploaded successfully!');
+            setToast({ message: 'Report uploaded successfully!', type: 'success' });
 
         } catch (error) {
             console.error('Error uploading report:', error);
-            alert('Error uploading report: ' + error.message);
+            setToast({ message: 'Error uploading report: ' + error.message, type: 'error' });
         } finally {
             setUploading(false);
         }
@@ -311,7 +320,7 @@ const UserDashboard = () => {
                     spo2: criticalVital.spo2,
                     status: 'critical'
                 }]);
-                alert("Critical data sent! Check Doctor Dashboard.");
+                setToast({ message: "Critical data sent! Check Doctor Dashboard.", type: 'success' });
             }
         } catch (err) {
             console.error("Error sending critical data:", err);
@@ -339,12 +348,12 @@ const UserDashboard = () => {
     const handleConnectDevice = (device) => {
         // Simulate connection
         setConnectedDevice(device);
-        alert(`Connected to ${device.name}`);
+        setToast({ message: `Connected to ${device.name}`, type: 'success' });
     };
 
     const handleSOS = () => {
         if (!profile.emergency_contact) {
-            alert("Please set an emergency contact in Settings first!");
+            setToast({ message: "Please set an emergency contact in Settings first!", type: 'error' });
             setActiveTab('settings');
             return;
         }
@@ -352,7 +361,7 @@ const UserDashboard = () => {
         const phoneMatch = profile.emergency_contact.match(/\d+/g);
 
         if (!phoneMatch) {
-            alert("Could not find a valid phone number in Emergency Contact.");
+            setToast({ message: "Could not find a valid phone number in Emergency Contact.", type: 'error' });
             return;
         }
 
@@ -380,8 +389,63 @@ const UserDashboard = () => {
         }
     };
 
+    const handleFallDetected = () => {
+        setShowFallAlert(true);
+    };
+
+    const handleFallConfirm = () => {
+        setShowFallAlert(false);
+        // Trigger SOS with fall-specific message
+        if (!profile.emergency_contact) {
+            setToast({ message: "Please set an emergency contact in Settings first!", type: 'error' });
+            setActiveTab('settings');
+            return;
+        }
+
+        const phoneMatch = profile.emergency_contact.match(/\d+/g);
+        if (!phoneMatch) {
+            setToast({ message: "Could not find a valid phone number in Emergency Contact.", type: 'error' });
+            return;
+        }
+
+        const phoneNumber = phoneMatch.join('');
+        const baseMessage = "🚨 FALL DETECTED! I need immediate help!";
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    const mapsLink = `https://www.google.com/maps?q=${latitude},${longitude}`;
+                    const fullMessage = `${baseMessage} My location: ${mapsLink}`;
+                    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(fullMessage)}`;
+                    window.open(whatsappUrl, '_blank');
+                },
+                (error) => {
+                    console.error("Error getting location:", error);
+                    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(baseMessage)}`;
+                    window.open(whatsappUrl, '_blank');
+                }
+            );
+        } else {
+            const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(baseMessage)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+    };
+
+    const handleFallCancel = () => {
+        setShowFallAlert(false);
+        setToast({ message: "Fall alert cancelled.", type: 'info' });
+    };
+
     return (
         <div className="dashboard-layout">
+            {toast && (
+                <Toast
+                    message={toast.message}
+                    type={toast.type}
+                    onClose={() => setToast(null)}
+                />
+            )}
             <aside className="sidebar">
                 <div className="sidebar-logo">SeniorGuard</div>
                 <div className="user-id-display" style={{ padding: '0 15px 15px', color: '#666', fontSize: '0.8rem' }}>
@@ -408,6 +472,12 @@ const UserDashboard = () => {
                         Devices
                     </button>
                     <button
+                        className={`nav-link ${activeTab === 'medications' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('medications')}
+                    >
+                        Medications
+                    </button>
+                    <button
                         className={`nav-link ${activeTab === 'settings' ? 'active' : ''}`}
                         onClick={() => setActiveTab('settings')}
                     >
@@ -423,6 +493,7 @@ const UserDashboard = () => {
                         {activeTab === 'overview' && 'My Health Status'}
                         {activeTab === 'history' && 'Health History'}
                         {activeTab === 'devices' && 'Device Connection'}
+                        {activeTab === 'medications' && 'Medication Tracker'}
                         {activeTab === 'settings' && 'Profile Settings'}
                     </h1>
                     <div style={{ display: 'flex', gap: '10px' }}>
@@ -432,6 +503,13 @@ const UserDashboard = () => {
                             onClick={handleTestCritical}
                         >
                             Test Critical
+                        </button>
+                        <button
+                            className="btn-primary"
+                            style={{ backgroundColor: '#ff6b00', border: 'none' }}
+                            onClick={handleFallDetected}
+                        >
+                            Simulate Fall
                         </button>
                         <button className="sos-button-small" onClick={handleSOS}>SOS ALERT</button>
                     </div>
@@ -453,17 +531,25 @@ const UserDashboard = () => {
                                 <div className="stats-grid">
                                     <div className="stat-card">
                                         <h3>Heart Rate</h3>
-                                        <div className="stat-value">{currentVital.hr} <small>BPM</small></div>
+                                        <div className="stat-value">
+                                            <CountUp from={0} to={currentVital.hr} duration={1} /> <small>BPM</small>
+                                        </div>
                                         <div className={`stat-status ${hrStatus}`}>{hrStatus.charAt(0).toUpperCase() + hrStatus.slice(1)}</div>
                                     </div>
                                     <div className="stat-card">
                                         <h3>Blood Pressure</h3>
-                                        <div className="stat-value">{currentVital.bp_sys}/{currentVital.bp_dia} <small>mmHg</small></div>
+                                        <div className="stat-value">
+                                            <CountUp from={0} to={currentVital.bp_sys} duration={1} />
+                                            /
+                                            <CountUp from={0} to={currentVital.bp_dia} duration={1} /> <small>mmHg</small>
+                                        </div>
                                         <div className={`stat-status ${bpStatus}`}>{bpStatus.charAt(0).toUpperCase() + bpStatus.slice(1)}</div>
                                     </div>
                                     <div className="stat-card">
                                         <h3>SpO2</h3>
-                                        <div className="stat-value">{currentVital.spo2}%</div>
+                                        <div className="stat-value">
+                                            <CountUp from={0} to={currentVital.spo2} duration={1} />%
+                                        </div>
                                         <div className={`stat-status ${spo2Status}`}>{spo2Status.charAt(0).toUpperCase() + spo2Status.slice(1)}</div>
                                     </div>
                                 </div>
@@ -499,21 +585,30 @@ const UserDashboard = () => {
                             <div className="upload-section">
                                 <h3>Upload Medical Report</h3>
                                 <form onSubmit={handleFileUpload} className="upload-form">
-                                    <input
-                                        type="file"
-                                        onChange={(e) => setUploadFile(e.target.files[0])}
-                                        required
-                                        className="file-input"
-                                    />
-                                    <input
-                                        type="text"
-                                        placeholder="Description (e.g., Blood Test Report)"
-                                        value={description}
-                                        onChange={(e) => setDescription(e.target.value)}
-                                        required
-                                        className="desc-input"
-                                    />
-                                    <button type="submit" className="btn btn-primary" disabled={uploading}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                                        <FileUpload onChange={(e) => setUploadFile(e.target.files[0])} />
+                                        <div style={{ flex: 1 }}>
+                                            {uploadFile ? (
+                                                <div style={{ color: '#00eaff', marginBottom: '5px' }}>
+                                                    Selected: {uploadFile.name}
+                                                </div>
+                                            ) : (
+                                                <div style={{ color: '#888', marginBottom: '5px' }}>
+                                                    No file chosen
+                                                </div>
+                                            )}
+                                            <input
+                                                type="text"
+                                                placeholder="Description (e.g., Blood Test Report)"
+                                                value={description}
+                                                onChange={(e) => setDescription(e.target.value)}
+                                                required
+                                                className="desc-input"
+                                                style={{ width: '100%' }}
+                                            />
+                                        </div>
+                                    </div>
+                                    <button type="submit" className="btn btn-primary" disabled={uploading || !uploadFile}>
                                         {uploading ? 'Uploading...' : 'Upload Report'}
                                     </button>
                                 </form>
@@ -582,6 +677,12 @@ const UserDashboard = () => {
                                 </table>
                             )}
                         </div>
+                    )
+                }
+
+                {
+                    activeTab === 'medications' && (
+                        <MedicationManager />
                     )
                 }
 
@@ -692,7 +793,7 @@ const UserDashboard = () => {
                                                 <h4>{connectedDevice.name}</h4>
                                                 <span className="status-badge normal">Connected</span>
                                             </div>
-                                            <button className="btn-secondary" onClick={() => setConnectedDevice(null)}>
+                                            <button className="disconnect-btn" onClick={() => setConnectedDevice(null)}>
                                                 Disconnect
                                             </button>
                                         </div>
@@ -746,6 +847,12 @@ const UserDashboard = () => {
                 isOpen={showCriticalAlert}
                 onCancel={handleAlertCancel}
                 onComplete={handleAlertComplete}
+            />
+
+            <FallDetectionModal
+                isOpen={showFallAlert}
+                onCancel={handleFallCancel}
+                onConfirm={handleFallConfirm}
             />
         </div >
     );

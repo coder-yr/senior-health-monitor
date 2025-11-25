@@ -1,8 +1,17 @@
 import { useNavigate } from 'react-router-dom';
+import { useRef } from 'react';
 import './Hero.css';
+import BlurText from './BlurText';
+import GradientText from './GradientText';
+import VariableProximity from './VariableProximity';
+import ModernButton from './ModernButton';
+import StarButton from './StarButton';
+import CountUp from './CountUp';
+import Spline from '@splinetool/react-spline';
 
 const Hero = () => {
     const navigate = useNavigate();
+    const containerRef = useRef(null);
 
     const handleGetStarted = () => {
         navigate('/signup');
@@ -20,46 +29,76 @@ const Hero = () => {
             <div className="hero-bg-glow"></div>
             <div className="container hero-content">
                 <div className="hero-text animate-fade-in">
-                    <h1 className="hero-title">
-                        Intelligent 24×7 <br />
-                        <span className="text-gradient">Health Monitoring</span> <br />
-                        & Alert System
-                    </h1>
-                    <p className="hero-subtitle">
-                        AI-powered vitals tracking, predictive analytics, fall detection, and instant caregiver alerts – protecting elders even when no one is around.
-                    </p>
+                    <div className="hero-title">
+                        <BlurText
+                            text="Intelligent 24×7"
+                            delay={150}
+                            animateBy="words"
+                            direction="top"
+                            className="text-4xl md:text-6xl font-bold mb-2"
+                        />
+                        <GradientText
+                            colors={["#40ffaa", "#4079ff", "#40ffaa", "#4079ff", "#40ffaa"]}
+                            animationSpeed={3}
+                            showBorder={false}
+                            className="text-4xl md:text-6xl font-bold mb-2"
+                        >
+                            Health Monitoring
+                        </GradientText>
+                        <BlurText
+                            text="& Alert System"
+                            delay={150}
+                            animateBy="words"
+                            direction="top"
+                            className="text-4xl md:text-6xl font-bold mb-4"
+                        />
+                    </div>
+
+                    <div
+                        ref={containerRef}
+                        style={{ position: 'relative' }}
+                        className="hero-subtitle-container"
+                    >
+                        <VariableProximity
+                            label="AI-powered vitals tracking, predictive analytics, fall detection, and instant caregiver alerts – protecting elders even when no one is around."
+                            className="hero-subtitle"
+                            fromFontVariationSettings="'wght' 400, 'opsz' 9"
+                            toFontVariationSettings="'wght' 1000, 'opsz' 40"
+                            containerRef={containerRef}
+                            radius={100}
+                            falloff='linear'
+                        />
+                    </div>
+
                     <div className="hero-buttons">
-                        <button className="btn btn-primary" onClick={handleGetStarted}>Get Started</button>
-                        <button className="btn btn-outline" onClick={handleViewFeatures}>View Full Features</button>
+                        <ModernButton onClick={handleGetStarted}>Get Started</ModernButton>
+                        <StarButton onClick={handleViewFeatures}>View Full Features</StarButton>
                     </div>
 
                     <div className="hero-stats">
                         <div className="stat-item">
-                            <span className="stat-value">24/7</span>
+                            <span className="stat-value">
+                                <CountUp from={0} to={24} duration={2} />/7
+                            </span>
                             <span className="stat-label">Monitoring</span>
                         </div>
                         <div className="stat-item">
-                            <span className="stat-value">99%</span>
+                            <span className="stat-value">
+                                <CountUp from={0} to={99} duration={2} />%
+                            </span>
                             <span className="stat-label">Accuracy</span>
                         </div>
                         <div className="stat-item">
-                            <span className="stat-value">&lt;1s</span>
+                            <span className="stat-value">
+                                &lt;<CountUp from={0} to={1} duration={2} />s
+                            </span>
                             <span className="stat-label">Alert Speed</span>
                         </div>
                     </div>
                 </div>
 
-                <div className="hero-visual animate-float">
-                    <div className="visual-circle main-circle">
-                        <div className="icon-float icon-heart">❤️</div>
-                        <div className="icon-float icon-ecg">📈</div>
-                        <div className="icon-float icon-shield">🛡️</div>
-                        {/* Placeholder for Senior Image - using a gradient orb for now if no image */}
-                        <div className="hero-image-placeholder">
-                            <div className="pulse-ring"></div>
-                            <div className="pulse-ring delay-1"></div>
-                        </div>
-                    </div>
+                <div className="hero-visual animate-float spline-container">
+                    <Spline scene="https://prod.spline.design/es1I7KivKsTpIeSs/scene.splinecode" />
                 </div>
             </div>
         </section>

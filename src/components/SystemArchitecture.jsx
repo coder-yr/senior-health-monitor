@@ -1,5 +1,6 @@
 import React from 'react';
 import './SystemArchitecture.css';
+import ChromaGrid from './ChromaGrid';
 
 const SystemArchitecture = () => {
     const layers = [
@@ -41,6 +42,8 @@ const SystemArchitecture = () => {
         }
     ];
 
+
+
     return (
         <section className="section architecture-section" id="architecture">
             <div className="container">
@@ -51,21 +54,14 @@ const SystemArchitecture = () => {
                     </p>
                 </div>
 
-                <div className="architecture-grid">
-                    {layers.map((layer) => (
-                        <div key={layer.id} className="layer-card">
-                            <div className="layer-header">
-                                <span className="layer-number">{layer.id}</span>
-                                <span className="layer-icon">{layer.icon}</span>
-                            </div>
-                            <h3 className="layer-title">{layer.title}</h3>
-                            <ul className="layer-details">
-                                {layer.details.map((detail, index) => (
-                                    <li key={index}>{detail}</li>
-                                ))}
-                            </ul>
-                        </div>
-                    ))}
+                <div style={{ position: 'relative', minHeight: '800px' }}>
+                    <ChromaGrid
+                        items={layers}
+                        radius={400}
+                        damping={0.45}
+                        fadeOut={0.6}
+                        ease="power3.out"
+                    />
                 </div>
             </div>
         </section>
