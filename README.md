@@ -242,8 +242,8 @@ MIT License
 
 ## 👥 Team
 
-- **Developer:** [Your Name]
-- **Hackathon:** [Hackathon Name]
+- **Developer:** Suraj Chauhan ,yash Ram , rahul kalagadda
+- **Hackathon:** AVISHKAAR Season 3 (Virtual) Hackathon: A National-Level Innovation Challenge
 - **Problem Statement:** AVS309 - Continuous Health Monitoring
 
 ## 🙏 Acknowledgments
